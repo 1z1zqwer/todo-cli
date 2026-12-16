@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>todo-cli — простой консольный менеджер задач</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 60px 24px; }
+  header { text-align: center; margin-bottom: 60px; }
+  h1 {
+    font-size: 2.5rem;
+    color: #58a6ff;
+    margin-bottom: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  h1::before { content: "$ "; color: #7ee787; }
+  .tagline { color: #8b949e; font-size: 1.1rem; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 16px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
+  }
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  .terminal {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .prompt { color: #7ee787; }
+  .cmd { color: #f0f6fc; }
+  .out { color: #8b949e; }
+  .done { color: #7ee787; }
+  .err { color: #ff7b72; }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; color: #c9d1d9; }
+  code {
+    background: #161b22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid #21262d;
+    color: #6e7681;
+    font-size: 0.9rem;
+  }
+  .badge {
+    display: inline-block;
+    background: #1f6feb;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>todo-cli</h1>
+    <p class="tagline">Простой консольный менеджер задач. Без аккаунтов, серверов и интернета.</p>
+  </header>
+
+  <section>
+    <h2>Что это</h2>
+    <p>
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
+      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
+      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+    </p>
+  </section>
+
+  <section>
+    <h2>Как выглядит</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div class="out">Добавлено #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
+      <div class="out">Добавлено #2: Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко</div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
+      <div class="out">[ ] 2. Написать README</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
+      <div class="out">Удалено #2: Написать README</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Команды</h2>
+    <ul>
+      <li><code>todo add "текст"</code> — добавить задачу</li>
+      <li><code>todo list</code> — показать все задачи</li>
+      <li><code>todo list --open</code> — только невыполненные</li>
+      <li><code>todo list --done</code> — только выполненные</li>
+      <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
+      <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo --help</code> — справка с примерами</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Установка</h2>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/1z1zqwer/todo-cli.git</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
+    </div>
+    <p>
+      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
+      <code>pip install -e .</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Где хранятся данные</h2>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
+      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
+      данные не теряются при обычном использовании.
+    </p>
+  </section>
+
+  <section>
+    <h2>Статус</h2>
+    <p>
+      <code>v0.2.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      без внешних зависимостей.
+    </p>
+  </section>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/1z1zqwer/todo-cli">github.com/1z1zqwer/todo-cli</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
