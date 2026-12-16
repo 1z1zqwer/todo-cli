@@ -8,7 +8,7 @@
 Требуется Python 3.8+.
 
 ```bash
-git clone <repo-url> todo-cli
+git clone <https://github.com/1z1zqwer/todo-cli> todo-cli
 cd todo-cli
 pip install -e .
 ```
