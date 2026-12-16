@@ -14,6 +14,8 @@ def build_parser() -> argparse.ArgumentParser:
             "Примеры:\n"
             '  todo add "Купить молоко"\n'
             "  todo list\n"
+            "  todo list --open\n"
+            "  todo list --done\n"
             "  todo done 1\n"
             "  todo rm 1\n"
         ),
@@ -24,7 +26,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_add = sub.add_parser("add", help="Добавить задачу")
     p_add.add_argument("text", help="Текст задачи")
 
-    sub.add_parser("list", help="Показать список задач")
+    p_list = sub.add_parser("list", help="Показать список задач")
+    group = p_list.add_mutually_exclusive_group()
+    group.add_argument("--all", action="store_true", help="Показать все задачи")
+    group.add_argument("--open", action="store_true", help="Только невыполненные")
+    group.add_argument("--done", action="store_true", help="Только выполненные")
 
     p_done = sub.add_parser("done", help="Отметить задачу выполненной")
     p_done.add_argument("id", type=int, help="ID задачи")
@@ -50,6 +56,10 @@ def main(argv=None) -> int:
 
         elif args.command == "list":
             items = tasks.list_tasks()
+            if args.open:
+                items = [t for t in items if not t.get("done")]
+            elif args.done:
+                items = [t for t in items if t.get("done")]
             if not items:
                 print("Список задач пуст.")
             else:

@@ -1,7 +1,9 @@
+import io
 import os
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from todo_cli import storage, tasks
@@ -110,6 +112,37 @@ class TestCLI(BaseTest):
         with self.assertRaises(SystemExit) as cm:
             main(["--help"])
         self.assertEqual(cm.exception.code, 0)
+
+    def test_list_open_done_all(self):
+        tasks.add_task("a")
+        tasks.add_task("b")
+        tasks.done_task(1)
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["list", "--open"])
+        out = buf.getvalue()
+        self.assertIn("2. b", out)
+        self.assertNotIn("1. a", out)
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["list", "--done"])
+        out = buf.getvalue()
+        self.assertIn("1. a", out)
+        self.assertNotIn("2. b", out)
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["list", "--all"])
+        out = buf.getvalue()
+        self.assertIn("1. a", out)
+        self.assertIn("2. b", out)
+
+    def test_list_mutually_exclusive(self):
+        with self.assertRaises(SystemExit) as cm:
+            main(["list", "--open", "--done"])
+        self.assertEqual(cm.exception.code, 2)
 
 
 if __name__ == "__main__":
