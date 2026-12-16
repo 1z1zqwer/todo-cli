@@ -1,0 +1,60 @@
+"""Бизнес-логика работы с задачами."""
+
+from datetime import datetime, timezone
+
+from . import storage
+
+
+class TaskError(Exception):
+    """Ошибка операции над задачей."""
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def add_task(text: str, path=None) -> dict:
+    text = text.strip()
+    if not text:
+        raise TaskError("Текст задачи не может быть пустым.")
+
+    data = storage.load_data(path)
+    task = {
+        "id": data["next_id"],
+        "text": text,
+        "done": False,
+        "created_at": _now_iso(),
+    }
+    data["tasks"].append(task)
+    data["next_id"] += 1
+    storage.save_data(data, path)
+    return task
+
+
+def list_tasks(path=None):
+    return storage.load_data(path)["tasks"]
+
+
+def _find_task(data: dict, task_id: int) -> dict:
+    for t in data["tasks"]:
+        if t.get("id") == task_id:
+            return t
+    raise TaskError(f"Задача #{task_id} не найдена.")
+
+
+def done_task(task_id: int, path=None) -> dict:
+    data = storage.load_data(path)
+    task = _find_task(data, task_id)
+    if task.get("done"):
+        raise TaskError(f"Задача #{task_id} уже выполнена.")
+    task["done"] = True
+    storage.save_data(data, path)
+    return task
+
+
+def rm_task(task_id: int, path=None) -> dict:
+    data = storage.load_data(path)
+    task = _find_task(data, task_id)
+    data["tasks"] = [t for t in data["tasks"] if t.get("id") != task_id]
+    storage.save_data(data, path)
+    return task
