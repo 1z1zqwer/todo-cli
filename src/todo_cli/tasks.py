@@ -56,5 +56,7 @@ def rm_task(task_id: int, path=None) -> dict:
     data = storage.load_data(path)
     task = _find_task(data, task_id)
     data["tasks"] = [t for t in data["tasks"] if t.get("id") != task_id]
+    if not data["tasks"]:
+        data["next_id"] = 1
     storage.save_data(data, path)
     return task

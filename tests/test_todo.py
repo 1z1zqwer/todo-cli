@@ -74,6 +74,12 @@ class TestRm(BaseTest):
         with self.assertRaises(tasks.TaskError):
             tasks.rm_task(999)
 
+    def test_rm_resets_next_id_when_empty(self):
+        tasks.add_task("a")
+        tasks.rm_task(1)
+        t = tasks.add_task("b")
+        self.assertEqual(t["id"], 1)
+
 
 class TestPersistence(BaseTest):
     def test_persistence(self):
