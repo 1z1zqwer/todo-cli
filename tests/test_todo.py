@@ -6,6 +6,7 @@ import unittest
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from todo_cli import colors, storage, tasks
 from todo_cli.cli import main
@@ -397,6 +398,73 @@ class TestCLI(BaseTest):
             main(["list", "--sort", "priority"])
         out = buf.getvalue()
         self.assertLess(out.index("high"), out.index("low"))
+
+
+class TestInteractive(BaseTest):
+    def test_exit_on_empty(self):
+        tasks.add_task("a")
+        buf = io.StringIO()
+        with patch("builtins.input", return_value=""):
+            with redirect_stdout(buf):
+                main(["list", "-i"])
+        self.assertIn("a", buf.getvalue())
+
+    def test_exit_on_q(self):
+        tasks.add_task("a")
+        with patch("builtins.input", side_effect=["q"]):
+            with redirect_stdout(io.StringIO()):
+                main(["list", "-i"])
+        self.assertEqual(len(tasks.list_tasks()), 1)
+
+    def test_done_in_interactive(self):
+        tasks.add_task("a")
+        buf = io.StringIO()
+        with patch("builtins.input", side_effect=["done 1", ""]):
+            with redirect_stdout(buf):
+                main(["list", "-i"])
+        self.assertTrue(tasks.list_tasks()[0]["done"])
+        self.assertIn("Готово #1", buf.getvalue())
+
+    def test_rm_in_interactive(self):
+        tasks.add_task("a")
+        tasks.add_task("b")
+        with patch("builtins.input", side_effect=["rm 1", ""]):
+            with redirect_stdout(io.StringIO()):
+                main(["list", "-i"])
+        self.assertEqual(len(tasks.list_tasks()), 1)
+
+    def test_edit_in_interactive(self):
+        tasks.add_task("old")
+        with patch("builtins.input", side_effect=["edit 1 new", ""]):
+            with redirect_stdout(io.StringIO()):
+                main(["list", "-i"])
+        self.assertEqual(tasks.list_tasks()[0]["text"], "new")
+
+    def test_add_in_interactive(self):
+        tasks.add_task("a")
+        with patch("builtins.input", side_effect=["add b #тег", ""]):
+            with redirect_stdout(io.StringIO()):
+                main(["list", "-i"])
+        items = tasks.list_tasks()
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[1]["text"], "b")
+        self.assertEqual(items[1]["tags"], ["тег"])
+
+    def test_unknown_command(self):
+        tasks.add_task("a")
+        buf = io.StringIO()
+        with patch("builtins.input", side_effect=["foo", ""]):
+            with redirect_stdout(buf):
+                main(["list", "-i"])
+        self.assertIn("Неизвестная команда", buf.getvalue())
+
+    def test_bad_id_in_interactive(self):
+        tasks.add_task("a")
+        buf = io.StringIO()
+        with patch("builtins.input", side_effect=["done 999", ""]):
+            with redirect_stdout(buf):
+                main(["list", "-i"])
+        self.assertIn("Ошибка", buf.getvalue())
 
 
 if __name__ == "__main__":

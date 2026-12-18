@@ -46,6 +46,9 @@
   .cmd { color: #f0f6fc; }
   .out { color: #8b949e; }
   .done { color: #7ee787; }
+  .high { color: #ff7b72; }
+  .low { color: #6e7681; }
+  .tag { color: #79c0ff; }
   .err { color: #ff7b72; }
   ul { padding-left: 24px; margin-bottom: 16px; }
   li { margin-bottom: 6px; color: #c9d1d9; }
@@ -69,7 +72,7 @@
   }
   .badge {
     display: inline-block;
-    background: #1f6feb;
+    background: #238636;
     color: white;
     padding: 3px 10px;
     border-radius: 12px;
@@ -103,22 +106,48 @@
       <div><span class="prompt">$</span> <span class="cmd">todo add "Сдать отчёт" --priority high --due 2026-12-25</span></div>
       <div class="out">Добавлено #2: Сдать отчёт</div>
       <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Позвонить маме" --priority low</span></div>
+      <div class="out">Добавлено #3: Позвонить маме</div>
+      <br>
       <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
-      <div class="out">[ ] 1. Купить молоко  [дом]</div>
-      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
+      <div class="out"><span style="color:#e3b341">[ ]</span> 1. Купить молоко  <span class="tag">[дом]</span></div>
+      <div class="out"><span class="high">[!]</span> 2. Сдать отчёт  <span class="high">до 25.12.2026</span></div>
+      <div class="out"><span class="low">[.]</span> 3. Позвонить маме</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo list --sort priority</span></div>
-      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
-      <div class="out">[ ] 1. Купить молоко  [дом]</div>
+      <div class="out"><span class="high">[!]</span> 2. Сдать отчёт  <span class="high">до 25.12.2026</span></div>
+      <div class="out"><span style="color:#e3b341">[ ]</span> 1. Купить молоко  <span class="tag">[дом]</span></div>
+      <div class="out"><span class="low">[.]</span> 3. Позвонить маме</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
       <div class="done">Готово #1: Купить молоко</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
-      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
+      <div class="out"><span class="high">[!]</span> 2. Сдать отчёт  <span class="high">до 25.12.2026</span></div>
+      <div class="out"><span class="low">[.]</span> 3. Позвонить маме</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo clear</span></div>
       <div class="out">Удалено выполненных: 1</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Интерактивный режим</h2>
+    <p>
+      Команда <code>todo list -i</code> открывает цикл: показывает список, спрашивает действие, выполняет и повторяет. Выход — пустой ввод, <code>q</code> или <code>Ctrl+D</code>.
+    </p>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">todo list -i</span></div>
+      <div class="out"><span style="color:#e3b341">[ ]</span> 1. Купить молоко  <span class="tag">[дом]</span></div>
+      <div class="out"><span class="high">[!]</span> 2. Сдать отчёт  <span class="high">до 25.12.2026</span></div>
+      <br>
+      <div class="out">Что сделать? (done N, rm N, edit N текст, add текст, пусто — выход): done 1</div>
+      <div class="done">Готово #1: Купить молоко</div>
+      <br>
+      <div class="out">Что сделать? (...): add Позвонить маме #семья</div>
+      <div class="out">Добавлено #3: Позвонить маме</div>
+      <br>
+      <div class="out">Что сделать? (...): q</div>
     </div>
   </section>
 
@@ -128,16 +157,19 @@
       <li><code>todo add "текст" [#теги]</code> — добавить задачу</li>
       <li><code>todo add "..." --priority high --due 2026-12-25</code> — с приоритетом и дедлайном</li>
       <li><code>todo list</code> — все задачи</li>
+      <li><code>todo list -i</code> — интерактивный режим</li>
       <li><code>todo list --open</code> / <code>--done</code> — по статусу</li>
       <li><code>todo list --overdue</code> / <code>--today</code> / <code>--week</code> — по дедлайну</li>
       <li><code>todo list --tag дом</code> — фильтр по тегу</li>
       <li><code>todo list --priority high</code> — фильтр по приоритету</li>
-      <li><code>todo list --sort priority</code> — сортировка</li>
+      <li><code>todo list --sort id|created|text|due|priority</code> — сортировка</li>
+      <li><code>todo list -v</code> — с датой создания</li>
       <li><code>todo find &lt;текст&gt;</code> — поиск по подстроке</li>
-      <li><code>todo edit &lt;id&gt; "текст"</code> — изменить задачу</li>
+      <li><code>todo edit &lt;id&gt; ["текст"] [--priority] [--due]</code> — изменить задачу</li>
       <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
       <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
       <li><code>todo clear</code> — удалить все выполненные</li>
+      <li><code>todo --version</code> — версия</li>
       <li><code>--color</code> / <code>--no-color</code> / <code>NO_COLOR=1</code> — управление цветами</li>
     </ul>
   </section>
@@ -149,17 +181,23 @@
       <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
       <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
     </div>
-    <p>Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем <code>pip install -e .</code>.</p>
+    <p>
+      Для разработки: <code>python3 -m venv .venv</code>, активировать, затем <code>pip install -e .</code>.
+    </p>
   </section>
 
   <section>
     <h2>Где хранятся данные</h2>
-    <p>По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная.</p>
+    <p>
+      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная.
+    </p>
   </section>
 
   <section>
     <h2>Статус</h2>
-    <p><code>v0.4.0</code><span class="badge">MVP+</span> — цветной вывод, теги, приоритеты, дедлайны, сортировка, fish completions.</p>
+    <p>
+      <code>v1.0.0</code><span class="badge">1.0</span> — цвета, теги, приоритеты, дедлайны, сортировка, интерактивный режим, fish completions. 67 тестов.
+    </p>
   </section>
 
   <footer>
