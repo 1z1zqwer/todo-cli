@@ -94,3 +94,4 @@ python -m unittest discover -s tests -v
 ## Лицензия
 
 MIT
+

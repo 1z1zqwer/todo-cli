@@ -90,36 +90,32 @@
   <section>
     <h2>Что это</h2>
     <p>
-      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо
-      в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и
-      отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
+      <code>todo</code> — минималистичная CLI-утилита для ведения списка задач прямо в терминале. Задачи хранятся локально в JSON-файле, который можно открыть и отредактировать вручную. Никаких зависимостей кроме Python 3.8+.
     </p>
   </section>
 
   <section>
     <h2>Как выглядит</h2>
     <div class="terminal">
-      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко"</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Купить молоко #дом"</span></div>
       <div class="out">Добавлено #1: Купить молоко</div>
       <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
-      <div class="out">Добавлено #2: Написать README</div>
+      <div><span class="prompt">$</span> <span class="cmd">todo add "Сдать отчёт" --priority high --due 2026-12-25</span></div>
+      <div class="out">Добавлено #2: Сдать отчёт</div>
       <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo list -v</span></div>
-      <div class="out">[ ] 1. Купить молоко  (18.12.2026 10:00)</div>
-      <div class="out">[ ] 2. Написать README  (18.12.2026 10:01)</div>
+      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div class="out">[ ] 1. Купить молоко  [дом]</div>
+      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
       <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo edit 2 "Написать документацию"</span></div>
-      <div class="done">Изменено #2: Написать документацию</div>
-      <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo find молоко</span></div>
-      <div class="out">[ ] 1. Купить молоко</div>
+      <div><span class="prompt">$</span> <span class="cmd">todo list --sort priority</span></div>
+      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
+      <div class="out">[ ] 1. Купить молоко  [дом]</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
       <div class="done">Готово #1: Купить молоко</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
-      <div class="out">[ ] 2. Написать документацию</div>
+      <div class="out">[!] 2. Сдать отчёт  до 25.12.2026</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo clear</span></div>
       <div class="out">Удалено выполненных: 1</div>
@@ -129,19 +125,20 @@
   <section>
     <h2>Команды</h2>
     <ul>
-      <li><code>todo add "текст"</code> — добавить задачу</li>
-      <li><code>todo list</code> — показать все задачи</li>
-      <li><code>todo list --open</code> — только невыполненные</li>
-      <li><code>todo list --done</code> — только выполненные</li>
-      <li><code>todo list --all</code> — все задачи</li>
-      <li><code>todo list -v</code> — с датой создания</li>
-      <li><code>todo find &lt;текст&gt;</code> — найти задачи по подстроке</li>
-      <li><code>todo edit &lt;id&gt; "текст"</code> — изменить текст задачи</li>
+      <li><code>todo add "текст" [#теги]</code> — добавить задачу</li>
+      <li><code>todo add "..." --priority high --due 2026-12-25</code> — с приоритетом и дедлайном</li>
+      <li><code>todo list</code> — все задачи</li>
+      <li><code>todo list --open</code> / <code>--done</code> — по статусу</li>
+      <li><code>todo list --overdue</code> / <code>--today</code> / <code>--week</code> — по дедлайну</li>
+      <li><code>todo list --tag дом</code> — фильтр по тегу</li>
+      <li><code>todo list --priority high</code> — фильтр по приоритету</li>
+      <li><code>todo list --sort priority</code> — сортировка</li>
+      <li><code>todo find &lt;текст&gt;</code> — поиск по подстроке</li>
+      <li><code>todo edit &lt;id&gt; "текст"</code> — изменить задачу</li>
       <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
       <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
       <li><code>todo clear</code> — удалить все выполненные</li>
-      <li><code>todo --version</code> — показать версию</li>
-      <li><code>todo --help</code> — справка с примерами</li>
+      <li><code>--color</code> / <code>--no-color</code> / <code>NO_COLOR=1</code> — управление цветами</li>
     </ul>
   </section>
 
@@ -152,27 +149,17 @@
       <div><span class="prompt">$</span> <span class="cmd">cd todo-cli</span></div>
       <div><span class="prompt">$</span> <span class="cmd">pipx install .</span></div>
     </div>
-    <p>
-      Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем
-      <code>pip install -e .</code>.
-    </p>
+    <p>Или для разработки: <code>python3 -m venv .venv</code>, активировать, затем <code>pip install -e .</code>.</p>
   </section>
 
   <section>
     <h2>Где хранятся данные</h2>
-    <p>
-      По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно
-      переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная —
-      данные не теряются при обычном использовании.
-    </p>
+    <p>По умолчанию: <code>~/.local/share/todo/tasks.json</code>. Путь можно переопределить переменной <code>TODO_DATA_FILE</code>. Запись атомарная.</p>
   </section>
 
   <section>
     <h2>Статус</h2>
-    <p>
-      <code>v0.3.0</code><span class="badge">MVP+</span> — работает, 33 теста,
-      без внешних зависимостей.
-    </p>
+    <p><code>v0.4.0</code><span class="badge">MVP+</span> — цветной вывод, теги, приоритеты, дедлайны, сортировка, fish completions.</p>
   </section>
 
   <footer>
