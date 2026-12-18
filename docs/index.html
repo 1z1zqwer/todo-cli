@@ -105,18 +105,24 @@
       <div><span class="prompt">$</span> <span class="cmd">todo add "Написать README"</span></div>
       <div class="out">Добавлено #2: Написать README</div>
       <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo list</span></div>
+      <div><span class="prompt">$</span> <span class="cmd">todo list -v</span></div>
+      <div class="out">[ ] 1. Купить молоко  (18.12.2026 10:00)</div>
+      <div class="out">[ ] 2. Написать README  (18.12.2026 10:01)</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo edit 2 "Написать документацию"</span></div>
+      <div class="done">Изменено #2: Написать документацию</div>
+      <br>
+      <div><span class="prompt">$</span> <span class="cmd">todo find молоко</span></div>
       <div class="out">[ ] 1. Купить молоко</div>
-      <div class="out">[ ] 2. Написать README</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo done 1</span></div>
       <div class="done">Готово #1: Купить молоко</div>
       <br>
       <div><span class="prompt">$</span> <span class="cmd">todo list --open</span></div>
-      <div class="out">[ ] 2. Написать README</div>
+      <div class="out">[ ] 2. Написать документацию</div>
       <br>
-      <div><span class="prompt">$</span> <span class="cmd">todo rm 2</span></div>
-      <div class="out">Удалено #2: Написать README</div>
+      <div><span class="prompt">$</span> <span class="cmd">todo clear</span></div>
+      <div class="out">Удалено выполненных: 1</div>
     </div>
   </section>
 
@@ -128,8 +134,13 @@
       <li><code>todo list --open</code> — только невыполненные</li>
       <li><code>todo list --done</code> — только выполненные</li>
       <li><code>todo list --all</code> — все задачи</li>
+      <li><code>todo list -v</code> — с датой создания</li>
+      <li><code>todo find &lt;текст&gt;</code> — найти задачи по подстроке</li>
+      <li><code>todo edit &lt;id&gt; "текст"</code> — изменить текст задачи</li>
       <li><code>todo done &lt;id&gt;</code> — отметить выполненной</li>
       <li><code>todo rm &lt;id&gt;</code> — удалить задачу</li>
+      <li><code>todo clear</code> — удалить все выполненные</li>
+      <li><code>todo --version</code> — показать версию</li>
       <li><code>todo --help</code> — справка с примерами</li>
     </ul>
   </section>
@@ -159,7 +170,7 @@
   <section>
     <h2>Статус</h2>
     <p>
-      <code>v0.3.0</code><span class="badge">MVP+</span> — работает, покрыто тестами,
+      <code>v0.3.0</code><span class="badge">MVP+</span> — работает, 33 теста,
       без внешних зависимостей.
     </p>
   </section>
